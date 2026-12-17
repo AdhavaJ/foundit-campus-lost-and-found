@@ -103,19 +103,24 @@ The API validates required fields, item enums and lengths, email shape, and pass
 
 ## Screenshots and demo
 
-After starting the app, add screenshots of Home, Browse, Item detail, Post item, and My posts under `docs/screenshots/`. Example: `![FoundIt home page](docs/screenshots/home.png)`. Add a short recording link here when available. The home page has been previewed locally; no hosted demo link exists yet.
+### Home page (mobile layout)
+
+![FoundIt home page on a mobile viewport](docs/screenshots/home-mobile.jpg)
+
+This screenshot was captured from the local Vite preview. The API was not connected during capture, so the “Recently posted” section shows the expected connection error state. No hosted demo is configured; use the local setup above to try the complete application with MongoDB.
 
 ## AI development experience: Code0
 
-CodeZero was opened in the FoundIt VS Code workspace and selected with its Codex provider. Two read-only review requests were submitted. The extension remained in its “working” state for several minutes and returned no findings, so no CodeZero recommendation or generated code was used in the implementation. The fixes below were identified and verified independently. This does not satisfy the assessment's requested 3–5 successful CodeZero development activities; repeat those tasks in a responsive CodeZero session before submitting and update this section with its actual outputs.
+CodeZero was opened in the FoundIt VS Code workspace and selected with its Codex provider. Three read-only development requests were attempted, but CodeZero did not return a review or generate code. After the extension remained in “working” for several minutes, a retry ended with `Codex app-server did not create a thread`. The project changes and test cases below were completed and verified independently. These attempts are documented honestly; they do not satisfy the requirement for 3–5 successful CodeZero-assisted activities.
 
-| Activity | Request sent | What CodeZero returned | Independent check and outcome |
+| Activity | Request sent in CodeZero | What CodeZero returned | Independent check and outcome |
 | --- | --- | --- | --- |
-| 1 | Review auth, item API responses, ownership, validation, and uploads | No response; remained “working” | Independently checked these paths and added integration coverage for auth, privacy, filters, validation, and owner checks. |
-| 2 | Inspect auth and item APIs for one concrete bug or risk | No response; remained “working” | Added server-side category/status filter validation and rejected `resolved` as a new-post status; integration tests passed. |
+| 1. API review | Review auth, item API responses, ownership, validation, and uploads | No response; remained “working” | Independently reviewed the routes and controllers; integration coverage verifies auth, privacy, filters, validation, and owner checks. |
+| 2. Bug investigation | Find one concrete bug or risk in auth and item APIs | No response; remained “working” | Independently added category/status filter validation and rejected `resolved` as a new-post status; integration tests passed. |
+| 3. Test planning | Find an uncovered API error-handling edge case and suggest a focused test | Failed with `Codex app-server did not create a thread` | No suggestion was available to verify. The existing API suite passed; this request produced no CodeZero-assisted change. |
 
 ## GitHub submission
 
 Public repository: <https://github.com/AdhavaJ/foundit-campus-lost-and-found>.
 
-No hosted demo is configured. To run a local demo, follow the setup and run instructions above. Add exported screenshots or a short recording after you capture the application pages locally.
+No hosted demo is configured. To run a local demo, follow the setup and run instructions above.
