@@ -72,7 +72,13 @@ Open <http://localhost:5173>. API health: <http://localhost:5000/api/health>. Or
 
 ## Deploy with Vercel and GitHub
 
-The public GitHub repository is configured for Vercel's two-project monorepo setup: one Vercel project serves the Vite frontend and another runs the Express API. Vercel's [monorepo guide](https://vercel.com/docs/monorepos) documents importing separate root directories from the same repository, and its [Express guide](https://vercel.com/docs/frameworks/backend/express) documents the default-export app entry point used by the API.
+The public GitHub repository is deployed with Vercel's two-project monorepo setup: one Vercel project serves the Vite frontend and another runs the Express API.
+
+- Live app: <https://foundit-campus-lost-and-found-web.vercel.app/>
+- API health: <https://foundit-campus-lost-and-found-api.vercel.app/api/health>
+- Public source: <https://github.com/AdhavaJ/foundit-campus-lost-and-found>
+
+Vercel's [monorepo guide](https://vercel.com/docs/monorepos) documents importing separate root directories from the same repository, and its [Express guide](https://vercel.com/docs/frameworks/backend/express) documents the default-export app entry point used by the API.
 
 1. Create a MongoDB Atlas database and copy its application connection string.
 2. In Vercel, import `AdhavaJ/foundit-campus-lost-and-found` as a project with **Root Directory** `frontend`. Keep the Vite build command (`npm run build`) and output directory (`dist`). The checked-in [`frontend/vercel.json`](frontend/vercel.json) sends client-side routes back to `index.html` for deep links.
@@ -95,6 +101,8 @@ npm audit --prefix frontend
 
 The integration checks cover registration, password hashing and login, current-user authentication, request validation, item create and search filters, signed-in-only contact email, image upload and static serving, owner permissions, resolve, update, delete, and 404 behavior. Manual browser checks should also cover responsive layouts and the browser upload control.
 
+Latest verification: all 5 backend integration tests pass; the frontend production build succeeds; `npm audit` reports 0 vulnerabilities for both backend and frontend dependencies. Live checks return HTTP 200 for API health and item browsing, HTTP 400 for an invalid category filter, and the API returns the configured CORS origin for the production frontend. The live database is connected; the hosted board currently has no listings.
+
 ## API overview
 
 | Method | Endpoint | Access | Purpose |
@@ -113,6 +121,8 @@ The integration checks cover registration, password hashing and login, current-u
 ## Validation and limitations
 
 The API validates required fields, item enums and lengths, email shape, and password length. Images must have an image MIME type and be no larger than 5 MB. API failures return JSON with `success` and `message`. This MVP has no rate limiting, password reset, real-time chat, notifications, moderation panel, or multi-campus support. Contact emails are visible to authenticated community members.
+
+The free Vercel setup currently uses an Atlas `0.0.0.0/0` network access rule because Vercel Hobby does not provide a fixed outbound IP for an IP allowlist. This permits connection attempts from any IP; database authentication is still required. Use a strong, unique database password and replace this with a narrower network policy if fixed egress becomes available.
 
 ## Screenshots and demo
 
@@ -140,7 +150,7 @@ The API validates required fields, item enums and lengths, email shape, and pass
 | --- | --- |
 | ![FoundIt post item page](docs/screenshots/post-item.jpg) | ![FoundIt My Posts page](docs/screenshots/my-posts.jpg) |
 
-These captures show the locally running app with fictional sample listings and an in-memory MongoDB. The data was temporary and was not published. The screens cover the main public, account, posting, detail, and owner workflows. No hosted demo is configured yet; use the setup above to run the full app against your own MongoDB instance.
+These captures show the locally running app with fictional sample listings and an in-memory MongoDB. The data was temporary and was not published. The screens cover the main public, account, posting, detail, and owner workflows. The live app is available at <https://foundit-campus-lost-and-found-web.vercel.app/>; the production database currently starts with an empty board.
 
 ## AI development experience: Code0
 
@@ -157,4 +167,4 @@ Read-only development requests were sent from the CodeZero VS Code extension usi
 
 Public repository: <https://github.com/AdhavaJ/foundit-campus-lost-and-found>.
 
-The source repository is public. The live app URLs become available after both Vercel projects are connected to GitHub and configured with the production database and cross-origin URLs. To run a local demo, follow the setup and run instructions above.
+The frontend and API are live on Vercel and connected to the production Atlas database. To run a local demo, follow the setup and run instructions above.
