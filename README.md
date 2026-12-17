@@ -107,7 +107,7 @@ The API validates required fields, item enums and lengths, email shape, and pass
 
 ![FoundIt home page on a mobile viewport](docs/screenshots/home-mobile.jpg)
 
-This screenshot was captured from the local Vite preview. The API was not connected during capture, so the “Recently posted” section shows the expected connection error state. No hosted demo is configured; use the local setup above to try the complete application with MongoDB.
+This screenshot was captured from the local Vite preview. The API was not connected during capture, so it shows the frontend preview without live listings. No hosted demo is configured; use the local setup above to try the complete application with MongoDB.
 
 ## AI development experience: Code0
 
