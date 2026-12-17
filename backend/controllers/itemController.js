@@ -1,4 +1,5 @@
 import Item from '../models/Item.js';
+import { storeImage } from '../services/imageStorage.js';
 
 const populated = (query, includeEmail = false) => query.populate('postedBy', includeEmail ? 'name email' : 'name');
 export async function listItems(req, res, next) {
@@ -24,7 +25,8 @@ export async function getItem(req, res, next) {
 }
 export async function createItem(req, res, next) {
   try {
-    const values = { ...req.body, postedBy: req.user.id, imageUrl: req.file ? `/uploads/${req.file.filename}` : '' };
+    const imageUrl = req.file ? await storeImage(req.file) : '';
+    const values = { ...req.body, postedBy: req.user.id, imageUrl };
     if (!['lost', 'found'].includes(values.status)) return res.status(400).json({ success: false, message: 'New posts must be marked lost or found.' });
     if (typeof values.date === 'string') values.date = new Date(values.date);
     const item = await Item.create(values);
@@ -39,7 +41,7 @@ export async function updateItem(req, res, next) {
     if (!item.postedBy.equals(req.user.id)) return res.status(403).json({ success: false, message: 'You can only update your own posts.' });
     const allowed = ['title', 'description', 'category', 'status', 'location', 'date'];
     allowed.forEach((key) => { if (req.body[key] !== undefined) item[key] = req.body[key]; });
-    if (req.file) item.imageUrl = `/uploads/${req.file.filename}`;
+    if (req.file) item.imageUrl = await storeImage(req.file);
     await item.save();
     await item.populate('postedBy', 'name email');
     res.json({ success: true, item });

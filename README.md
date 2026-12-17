@@ -29,6 +29,7 @@ Browser (React + Vite :5173)
           ├── /api/auth — register, login, current user
           ├── /api/items — browse, detail, create, update, resolve, delete, mine
           ├── Mongoose User and Item models
+          ├── GridFS image storage on Vercel
           └── MongoDB
 ```
 
@@ -37,7 +38,7 @@ Backend routes, controllers, models, configuration, and middleware are separate.
 ### Data model
 
 - `User`: trimmed name, unique lowercase email, bcrypt hash (excluded from query results), and timestamps.
-- `Item`: title, description, category (`Electronics`, `ID/Cards`, `Clothing`, `Accessories`, `Books`, or `Other`), status (`lost`, `found`, or `resolved`), location, item date, optional local image path, owner reference, and timestamps.
+- `Item`: title, description, category (`Electronics`, `ID/Cards`, `Clothing`, `Accessories`, `Books`, or `Other`), status (`lost`, `found`, or `resolved`), location, item date, optional image URL, owner reference, and timestamps. Local development stores images in `backend/uploads`; Vercel stores them in MongoDB GridFS.
 
 ### User workflow
 
@@ -69,11 +70,17 @@ npm run dev:frontend
 
 Open <http://localhost:5173>. API health: <http://localhost:5000/api/health>. Or run each app with `npm run dev --prefix backend` and `npm run dev --prefix frontend`.
 
-## Deploy with Render
+## Deploy with Vercel and GitHub
 
-The repository includes a Render Blueprint at [`render.yaml`](render.yaml) for the API and static frontend. To deploy it, create a MongoDB Atlas database, then use Render's Blueprint flow to connect this public GitHub repository and select `render.yaml`. Enter the Atlas connection string when Render prompts for `MONGODB_URI`; the Blueprint generates `JWT_SECRET` and configures the API/frontend URLs. The configured service names are `foundit-campus-lost-and-found-api` and `foundit-campus-lost-and-found-web`.
+The public GitHub repository is configured for Vercel's two-project monorepo setup: one Vercel project serves the Vite frontend and another runs the Express API. Vercel's [monorepo guide](https://vercel.com/docs/monorepos) documents importing separate root directories from the same repository, and its [Express guide](https://vercel.com/docs/frameworks/backend/express) documents the default-export app entry point used by the API.
 
-After both services deploy, the frontend is served at <https://foundit-campus-lost-and-found-web.onrender.com> and the health endpoint is <https://foundit-campus-lost-and-found-api.onrender.com/api/health>. The backend currently writes uploaded images to its local filesystem, so image persistence across service restarts requires moving uploads to durable object storage before production use. Render's [Blueprint guide](https://render.com/docs/blueprint-spec) explains how the checked-in configuration and secret prompts work.
+1. Create a MongoDB Atlas database and copy its application connection string.
+2. In Vercel, import `AdhavaJ/foundit-campus-lost-and-found` as a project with **Root Directory** `frontend`. Keep the Vite build command (`npm run build`) and output directory (`dist`). The checked-in [`frontend/vercel.json`](frontend/vercel.json) sends client-side routes back to `index.html` for deep links.
+3. Import the same GitHub repository again as a second Vercel project with **Root Directory** `backend`. Vercel detects the Express app in `app.js`.
+4. Add `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_ORIGIN` to the backend project's Production environment. Use a long random JWT secret and the exact production frontend origin (for example, `https://your-frontend.vercel.app`). Add comma-separated preview origins to `CLIENT_ORIGIN` if preview deployments also need browser access.
+5. Deploy the backend and copy its production domain. In the frontend project's Production environment, set `VITE_API_URL` to the API domain followed by `/api` (for example, `https://your-api.vercel.app/api`), then redeploy the frontend.
+
+Vercel serves the frontend's build output and runs Express as a Node.js Function. Vercel does not serve Express static files, so production image uploads are stored in MongoDB GridFS and served through `/api/images/:id`; local development keeps file uploads in `backend/uploads`. See Vercel's [Vite guide](https://vercel.com/docs/frameworks/frontend/vite) and [Express limitations](https://vercel.com/docs/frameworks/backend/express#limitations).
 
 ## Checks
 
@@ -105,7 +112,7 @@ The integration checks cover registration, password hashing and login, current-u
 
 ## Validation and limitations
 
-The API validates required fields, item enums and lengths, email shape, and password length. Images must have an image MIME type and be no larger than 5 MB. API failures return JSON with `success` and `message`. This MVP has no rate limiting, password reset, real-time chat, notifications, moderation panel, or multi-campus support. Images are stored on the backend filesystem; production should use object storage. Contact emails are visible to authenticated community members.
+The API validates required fields, item enums and lengths, email shape, and password length. Images must have an image MIME type and be no larger than 5 MB. API failures return JSON with `success` and `message`. This MVP has no rate limiting, password reset, real-time chat, notifications, moderation panel, or multi-campus support. Contact emails are visible to authenticated community members.
 
 ## Screenshots and demo
 
@@ -150,4 +157,4 @@ Read-only development requests were sent from the CodeZero VS Code extension usi
 
 Public repository: <https://github.com/AdhavaJ/foundit-campus-lost-and-found>.
 
-The source repository is public. The hosted URLs above become available after the Render Blueprint is deployed with a production MongoDB URI. To run a local demo, follow the setup and run instructions above.
+The source repository is public. The live app URLs become available after both Vercel projects are connected to GitHub and configured with the production database and cross-origin URLs. To run a local demo, follow the setup and run instructions above.
