@@ -69,6 +69,12 @@ npm run dev:frontend
 
 Open <http://localhost:5173>. API health: <http://localhost:5000/api/health>. Or run each app with `npm run dev --prefix backend` and `npm run dev --prefix frontend`.
 
+## Deploy with Render
+
+The repository includes a Render Blueprint at [`render.yaml`](render.yaml) for the API and static frontend. To deploy it, create a MongoDB Atlas database, then use Render's Blueprint flow to connect this public GitHub repository and select `render.yaml`. Enter the Atlas connection string when Render prompts for `MONGODB_URI`; the Blueprint generates `JWT_SECRET` and configures the API/frontend URLs. The configured service names are `foundit-campus-lost-and-found-api` and `foundit-campus-lost-and-found-web`.
+
+After both services deploy, the frontend is served at <https://foundit-campus-lost-and-found-web.onrender.com> and the health endpoint is <https://foundit-campus-lost-and-found-api.onrender.com/api/health>. The backend currently writes uploaded images to its local filesystem, so image persistence across service restarts requires moving uploads to durable object storage before production use. Render's [Blueprint guide](https://render.com/docs/blueprint-spec) explains how the checked-in configuration and secret prompts work.
+
 ## Checks
 
 Run the backend API integration suite (it starts a temporary MongoDB instance) and create the frontend production build:
@@ -103,24 +109,45 @@ The API validates required fields, item enums and lengths, email shape, and pass
 
 ## Screenshots and demo
 
-### Home page (mobile layout)
+### Home
 
-![FoundIt home page on a mobile viewport](docs/screenshots/home-mobile.jpg)
+![FoundIt home page](docs/screenshots/home.jpg)
 
-This screenshot was captured from the local Vite preview. The API was not connected during capture, so it shows the frontend preview without live listings. No hosted demo is configured; use the local setup above to try the complete application with MongoDB.
+### Browse listings
+
+![FoundIt browse listings page](docs/screenshots/browse.jpg)
+
+### Item details
+
+![FoundIt item details page](docs/screenshots/item-detail.jpg)
+
+### Sign in and registration
+
+| Sign in | Register |
+| --- | --- |
+| ![FoundIt sign in page](docs/screenshots/login.jpg) | ![FoundIt registration page](docs/screenshots/register.jpg) |
+
+### Post an item and My Posts
+
+| Post an item | My Posts |
+| --- | --- |
+| ![FoundIt post item page](docs/screenshots/post-item.jpg) | ![FoundIt My Posts page](docs/screenshots/my-posts.jpg) |
+
+These captures show the locally running app with fictional sample listings and an in-memory MongoDB. The data was temporary and was not published. The screens cover the main public, account, posting, detail, and owner workflows. No hosted demo is configured yet; use the setup above to run the full app against your own MongoDB instance.
 
 ## AI development experience: Code0
 
-CodeZero was opened in the FoundIt VS Code workspace and selected with its Codex provider. Three read-only development requests were attempted, but CodeZero did not return a review or generate code. After the extension remained in “working” for several minutes, a retry ended with `Codex app-server did not create a thread`. The project changes and test cases below were completed and verified independently. These attempts are documented honestly; they do not satisfy the requirement for 3–5 successful CodeZero-assisted activities.
+Read-only development requests were sent from the CodeZero VS Code extension using its Codex provider. During these attempts, the extension first reported `Could not reach the identity service`; the session later renewed, but the requests did not return a review or generate code. One retry ended with `Codex app-server did not create a thread`. A fourth schema review request was sent during final verification and remained in “working” without a response. No CodeZero output is claimed below; the implementation and checks were completed and independently verified. This documents the integration issue honestly and does not satisfy the assessment's request for 3–5 successful CodeZero-assisted activities.
 
 | Activity | Request sent in CodeZero | What CodeZero returned | Independent check and outcome |
 | --- | --- | --- | --- |
 | 1. API review | Review auth, item API responses, ownership, validation, and uploads | No response; remained “working” | Independently reviewed the routes and controllers; integration coverage verifies auth, privacy, filters, validation, and owner checks. |
 | 2. Bug investigation | Find one concrete bug or risk in auth and item APIs | No response; remained “working” | Independently added category/status filter validation and rejected `resolved` as a new-post status; integration tests passed. |
 | 3. Test planning | Find an uncovered API error-handling edge case and suggest a focused test | Failed with `Codex app-server did not create a thread` | No suggestion was available to verify. The existing API suite passed; this request produced no CodeZero-assisted change. |
+| 4. Schema review | Check `backend/models/Item.js` required fields, category/status enums, and length limits against the spec | No response at the time of writing; remained “working” | Independently checked the Mongoose schema and request validators; title is 3–100 characters, description 10–1000, category/status use enums, and required fields are present. |
 
 ## GitHub submission
 
 Public repository: <https://github.com/AdhavaJ/foundit-campus-lost-and-found>.
 
-No hosted demo is configured. To run a local demo, follow the setup and run instructions above.
+The source repository is public. The hosted URLs above become available after the Render Blueprint is deployed with a production MongoDB URI. To run a local demo, follow the setup and run instructions above.
