@@ -1,0 +1,119 @@
+# FoundIt — Campus Lost & Found
+
+FoundIt is a campus lost and found portal. Students and staff can report lost or found belongings, search community posts, and contact the person who posted an item. This is a MERN stack assessment project.
+
+## Problem and users
+
+Students and staff often lose everyday items around campus, while finders have no reliable place to post them. FoundIt gives the campus community one searchable board for lost and found reports, with a short path from post to return.
+
+## Main workflows and features
+
+- Register and sign in with email and password; passwords are hashed with bcrypt and sessions use JWTs.
+- Create lost/found posts with title, description, category, location, date, and optional image.
+- Browse recent posts and filter by keyword, category, and status.
+- View item details; contact email is returned only to signed-in users.
+- View, resolve, and delete your own posts.
+- Client and server validation, API errors, loading and empty states, and mobile responsive layouts.
+- A responsive glass interface with layered translucent cards, soft gradients, and reduced-motion support.
+
+## Technologies
+
+MongoDB, Mongoose, Express, Node.js, React, Vite, React Router, Axios, bcryptjs, jsonwebtoken, Multer, and Lucide React.
+
+## Architecture
+
+```text
+Browser (React + Vite :5173)
+  └── HTTP JSON/multipart requests (Axios, JWT bearer token)
+      └── Express API (:5000)
+          ├── /api/auth — register, login, current user
+          ├── /api/items — browse, detail, create, update, resolve, delete, mine
+          ├── Mongoose User and Item models
+          └── MongoDB
+```
+
+Backend routes, controllers, models, configuration, and middleware are separate. The frontend uses pages, reusable components, an auth context, and a shared API client. Owner-only actions compare the authenticated user's ID with the item's `postedBy` field on the server.
+
+### Data model
+
+- `User`: trimmed name, unique lowercase email, bcrypt hash (excluded from query results), and timestamps.
+- `Item`: title, description, category (`Electronics`, `ID/Cards`, `Clothing`, `Accessories`, `Books`, or `Other`), status (`lost`, `found`, or `resolved`), location, item date, optional local image path, owner reference, and timestamps.
+
+### User workflow
+
+1. Browse the public board and combine a keyword with category and status filters.
+2. Register or sign in to post an item; browser and API validate the fields.
+3. Open a post. Signed-in users can see the poster's email and contact them directly.
+4. The post owner can update, mark the item resolved, or delete it from My Posts.
+
+## Requirements and setup
+
+Use Node.js 20.19+ and npm, with MongoDB running locally or an Atlas URI.
+
+```sh
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+npm run install:all
+```
+
+Set `MONGODB_URI` and a long random `JWT_SECRET` in `backend/.env`. `CLIENT_ORIGIN` defaults to `http://localhost:5173`; `PORT` defaults to `5000`. `VITE_API_URL` defaults to `http://localhost:5000/api`.
+
+## Run
+
+Start these from the project root in two terminals:
+
+```sh
+npm run dev:backend
+npm run dev:frontend
+```
+
+Open <http://localhost:5173>. API health: <http://localhost:5000/api/health>. Or run each app with `npm run dev --prefix backend` and `npm run dev --prefix frontend`.
+
+## Checks
+
+Run the backend API integration suite (it starts a temporary MongoDB instance) and create the frontend production build:
+
+```sh
+npm test --prefix backend
+npm run build --prefix frontend
+npm audit --prefix backend
+npm audit --prefix frontend
+```
+
+The integration checks cover registration, password hashing and login, current-user authentication, request validation, item create and search filters, signed-in-only contact email, image upload and static serving, owner permissions, resolve, update, delete, and 404 behavior. Manual browser checks should also cover responsive layouts and the browser upload control.
+
+## API overview
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Public | Create account |
+| POST | `/api/auth/login` | Public | Get JWT |
+| GET | `/api/auth/me` | Signed in | Current profile |
+| GET | `/api/items?search=&category=&status=` | Public | Search and filter |
+| GET | `/api/items/:id` | Public (email requires sign in) | Item details |
+| POST | `/api/items` | Signed in | Create; optional multipart `image` |
+| PUT | `/api/items/:id` | Owner | Update |
+| PATCH | `/api/items/:id/resolve` | Owner | Resolve |
+| DELETE | `/api/items/:id` | Owner | Delete |
+| GET | `/api/items/mine` | Signed in | List own posts |
+
+## Validation and limitations
+
+The API validates required fields, item enums and lengths, email shape, and password length. Images must have an image MIME type and be no larger than 5 MB. API failures return JSON with `success` and `message`. This MVP has no rate limiting, password reset, real-time chat, notifications, moderation panel, or multi-campus support. Images are stored on the backend filesystem; production should use object storage. Contact emails are visible to authenticated community members.
+
+## Screenshots and demo
+
+After starting the app, add screenshots of Home, Browse, Item detail, Post item, and My posts under `docs/screenshots/`. Example: `![FoundIt home page](docs/screenshots/home.png)`. Add a short recording link here when available. The home page has been previewed locally; no hosted demo link exists yet.
+
+## AI development experience: Code0
+
+CodeZero was opened in the FoundIt VS Code workspace and selected with its Codex provider. Two read-only review requests were submitted. The extension remained in its “working” state for several minutes and returned no findings, so no CodeZero recommendation or generated code was used in the implementation. The fixes below were identified and verified independently. This does not satisfy the assessment's requested 3–5 successful CodeZero development activities; repeat those tasks in a responsive CodeZero session before submitting and update this section with its actual outputs.
+
+| Activity | Request sent | What CodeZero returned | Independent check and outcome |
+| --- | --- | --- | --- |
+| 1 | Review auth, item API responses, ownership, validation, and uploads | No response; remained “working” | Independently checked these paths and added integration coverage for auth, privacy, filters, validation, and owner checks. |
+| 2 | Inspect auth and item APIs for one concrete bug or risk | No response; remained “working” | Added server-side category/status filter validation and rejected `resolved` as a new-post status; integration tests passed. |
+
+## GitHub submission
+
+Create a public GitHub repository, commit this project, and add its URL and hosted demo here. This workspace session has not created a public repository or hosted demo.

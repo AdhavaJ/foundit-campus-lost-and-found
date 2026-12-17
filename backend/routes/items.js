@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { createItem, deleteItem, getItem, listItems, myItems, resolveItem, updateItem } from '../controllers/itemController.js';
+import { requireAuth, optionalAuth } from '../middleware/auth.js';
+import { upload } from '../middleware/upload.js';
+const router = Router();
+router.get('/', listItems);
+router.get('/mine', requireAuth, myItems);
+router.post('/', requireAuth, upload.single('image'), createItem);
+router.get('/:id', optionalAuth, getItem);
+router.put('/:id', requireAuth, upload.single('image'), updateItem);
+router.patch('/:id/resolve', requireAuth, resolveItem);
+router.delete('/:id', requireAuth, deleteItem);
+export default router;
