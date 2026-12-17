@@ -101,7 +101,7 @@ npm audit --prefix frontend
 
 The integration checks cover registration, password hashing and login, current-user authentication, request validation, item create and search filters, signed-in-only contact email, image upload and static serving, owner permissions, resolve, update, delete, and 404 behavior. Manual browser checks should also cover responsive layouts and the browser upload control.
 
-Latest verification: all 5 backend integration tests pass; the frontend production build succeeds; `npm audit` reports 0 vulnerabilities for both backend and frontend dependencies. Live checks return HTTP 200 for API health and item browsing, HTTP 400 for an invalid category filter, and the API returns the configured CORS origin for the production frontend. The live database is connected; the hosted board currently has no listings.
+Latest verification: all 5 backend integration tests pass; the frontend production build succeeds; `npm audit` reports 0 vulnerabilities for both backend and frontend dependencies. Live checks return HTTP 200 for API health and item browsing, HTTP 400 for an invalid category filter, and the API returns the configured CORS origin for the production frontend. Live browser checks passed registration, sign-in, posting, resolving, and deleting an item. Temporary test accounts and listings were removed; the hosted board is empty.
 
 ## API overview
 
