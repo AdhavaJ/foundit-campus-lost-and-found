@@ -116,4 +116,6 @@ CodeZero was opened in the FoundIt VS Code workspace and selected with its Codex
 
 ## GitHub submission
 
-Create a public GitHub repository, commit this project, and add its URL and hosted demo here. This workspace session has not created a public repository or hosted demo.
+Public repository: <https://github.com/AdhavaJ/foundit-campus-lost-and-found>.
+
+No hosted demo is configured. To run a local demo, follow the setup and run instructions above. Add exported screenshots or a short recording after you capture the application pages locally.
